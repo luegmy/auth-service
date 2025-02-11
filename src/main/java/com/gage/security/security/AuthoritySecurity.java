@@ -12,10 +12,7 @@ public class AuthoritySecurity implements GrantedAuthority {
 
     @Override
     public String getAuthority() {
-        if(authority.getName().name().equals("ADMIN")) {
-            return "ROLE_".concat(authority.getName().name());
-        }
-        return authority.getName().name().toLowerCase();
+        return authority.getName().name();
     }
 }
 

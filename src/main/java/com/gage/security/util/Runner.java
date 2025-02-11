@@ -1,8 +1,10 @@
 package com.gage.security.util;
 
 import com.gage.security.persistence.entity.AuthorityEntity;
+import com.gage.security.persistence.entity.PermissionEntity;
 import com.gage.security.persistence.entity.UserEntity;
 import com.gage.security.persistence.repository.AuthorityRepository;
+import com.gage.security.persistence.repository.PermissionRepository;
 import com.gage.security.persistence.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.CommandLineRunner;
@@ -17,25 +19,35 @@ import java.util.Set;
 public class Runner implements CommandLineRunner {
     private final UserRepository userRepository;
     private final AuthorityRepository authorityRepository;
-
+    private final PermissionRepository permissionRepository;
 
     @Override
     public void run(String... args) throws Exception {
 
+        if(this.permissionRepository.count() == 0){
+            this.permissionRepository.saveAll(List.of(
+                    new PermissionEntity("read"),
+                    new PermissionEntity("create"),
+                    new PermissionEntity("update"),
+                    new PermissionEntity("delete"),
+                    new PermissionEntity("manage")
+            ));
+        }
+
         if (this.authorityRepository.count() == 0) {
             this.authorityRepository.saveAll(List.of(
-                    new AuthorityEntity(AuthorityName.ADMIN),
-                    new AuthorityEntity(AuthorityName.READ),
-                    new AuthorityEntity(AuthorityName.WRITE)
+                    new AuthorityEntity(AuthorityName.ADMIN, (List<PermissionEntity>) this.permissionRepository.findAll()),
+                    new AuthorityEntity(AuthorityName.USER, this.permissionRepository.findByNameIn(List.of("read","create","update"))),
+                    new AuthorityEntity(AuthorityName.GUEST,this.permissionRepository.findByNameIn(List.of("read")))
             ));
         }
 
         if (this.userRepository.count() == 0) {
             var encoders = PasswordEncoderFactories.createDelegatingPasswordEncoder();
             this.userRepository.saveAll(List.of(
-                            new UserEntity("uncledave", encoders.encode("UncleDave123"), Set.of(this.authorityRepository.findByName(AuthorityName.ADMIN).get())),
-                            new UserEntity("user01", "User01123", Set.of(this.authorityRepository.findByName(AuthorityName.READ).get())),
-                            new UserEntity("user02", "User02123", Set.of(this.authorityRepository.findByName(AuthorityName.WRITE).get()))
+                            new UserEntity("gage", encoders.encode("gage123"), Set.of(this.authorityRepository.findByName(AuthorityName.ADMIN).get())),
+                            new UserEntity("user", encoders.encode("user123"), Set.of(this.authorityRepository.findByName(AuthorityName.USER).get())),
+                            new UserEntity("guest", encoders.encode("guest123"), Set.of(this.authorityRepository.findByName(AuthorityName.GUEST).get()))
                     )
             );
         }
