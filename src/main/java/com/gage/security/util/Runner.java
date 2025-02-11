@@ -6,7 +6,6 @@ import com.gage.security.persistence.repository.AuthorityRepository;
 import com.gage.security.persistence.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.CommandLineRunner;
-import org.springframework.security.core.userdetails.User;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.stereotype.Component;
 

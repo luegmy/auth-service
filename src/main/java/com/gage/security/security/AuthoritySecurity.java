@@ -1,4 +1,4 @@
-package com.gage.security.model;
+package com.gage.security.security;
 
 import com.gage.security.persistence.entity.AuthorityEntity;
 import lombok.AllArgsConstructor;
@@ -12,7 +12,10 @@ public class AuthoritySecurity implements GrantedAuthority {
 
     @Override
     public String getAuthority() {
-        return authority.getName().name();
+        if(authority.getName().name().equals("ADMIN")) {
+            return "ROLE_".concat(authority.getName().name());
+        }
+        return authority.getName().name().toLowerCase();
     }
 }
 
