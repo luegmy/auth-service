@@ -1,4 +1,4 @@
-package com.gage.security.model;
+package com.gage.security.security;
 
 import com.gage.security.persistence.entity.UserEntity;
 import lombok.AllArgsConstructor;
