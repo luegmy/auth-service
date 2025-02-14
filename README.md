@@ -19,8 +19,10 @@
 #### https://www.youtube.com/watch?v=bgKmkgVuek8&t=19s
 #### https://www.youtube.com/watch?v=AImMo4QFiqE
 #### https://www.youtube.com/watch?v=OQxFBqhKsPo
+#### https://www.youtube.com/watch?v=IPWBQDMIYkc&list=PLr23_YfwEbPRCK4IbemQGwYdgSwfd2aZu&index=3
 ### Con jwt.
 #### https://www.youtube.com/watch?v=aeCotM2DORo&t=4010s
+#### https://www.youtube.com/watch?v=wzGCBZCknUs&list=PLr23_YfwEbPRCK4IbemQGwYdgSwfd2aZu&index=5
 
 ```
     //Endpoint level authorization

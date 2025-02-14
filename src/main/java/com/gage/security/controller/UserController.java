@@ -1,39 +1,35 @@
 package com.gage.security.controller;
 
-import lombok.extern.slf4j.Slf4j;
+import com.gage.security.dto.AuthRequest;
+import com.gage.security.dto.AuthResponse;
+import com.gage.security.dto.UserRequest;
+import com.gage.security.service.UserDetailsServiceImpl;
+import jakarta.validation.Valid;
+import lombok.AllArgsConstructor;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/auth")
+@AllArgsConstructor
 public class UserController {
 
-    @GetMapping("/get")
-    @PreAuthorize("hasAuthority('read')")
-    public String getUser() {
-        return "Lista de usuarios!";
+    private UserDetailsServiceImpl userDetailService;
+
+    @PostMapping("/log-in")
+    public ResponseEntity<AuthResponse> login(@RequestBody @Valid AuthRequest userRequest){
+        return new ResponseEntity<>(this.userDetailService.loginUser(userRequest), HttpStatus.OK);
     }
 
-    @PostMapping("/post")
     @PreAuthorize("hasRole('ADMIN') or hasAuthority('create')")
-    public String createUser() {
-        return "Usuario creado !!!";
+    @PostMapping("/sign-up")
+    public ResponseEntity<AuthResponse> register(@RequestBody @Valid UserRequest userRequest){
+        return new ResponseEntity<>(this.userDetailService.createUser(userRequest), HttpStatus.CREATED);
     }
 
-    @PutMapping("/put/{param}")
-    @PreAuthorize("""
-            #param == authentication.principal.username and hasAuthority('update')
-            """)
-    public String updateUser(@PathVariable("param") String param) {
-        return param + "- usuario actualizado!!!";
-    }
-
-    @PatchMapping("/patch/{param}")
-    @PreAuthorize("@securityService.canUpdate(#param, authentication)")
-    public String patchUser(@PathVariable("param") String param) {
-        return param + "- usuario actualizdo!!!";
-    }
 
 
 }
