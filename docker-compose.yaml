@@ -1,7 +1,7 @@
 services:
   security-service:
     build: .
-    image: security-service:1.0.0
+    image: security-service:1.1.0
     container_name: app-security
     restart: always
     environment:
@@ -9,7 +9,7 @@ services:
       - SPRING_DATASOURCE_USERNAME=root
       - SPRING_DATASOURCE_PASSWORD=gage2505
     ports:
-      - "8080:8080"
+      - "9000:9000"
     networks:
       - mi_red_compartida
 
