@@ -1,5 +1,5 @@
 package com.gage.security.util;
 
-public enum AuthorityName {
+public enum RoleEnum {
     ADMIN, USER, GUEST
 }

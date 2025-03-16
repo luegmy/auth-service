@@ -1,0 +1,18 @@
+services:
+  auth-service:
+    build: .
+    image: jneyralo/auth-service:1.0.0
+    container_name: app-auth
+    restart: always
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:mysql://db:3306/bd_security
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=gage2505
+    ports:
+      - "9000:9000"
+    networks:
+      - mi_red_compartida
+
+networks:
+  mi_red_compartida:
+    external: true
