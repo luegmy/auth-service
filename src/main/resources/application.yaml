@@ -18,11 +18,12 @@ jwt:
     key: 34E1MkzXkl0dkZ23IEpk1xnBncCJ4j3IZOrQw82atZPMU96VRXHfnsb2K+SSHEaM
   time:
     expiration: 86400000
+  user:
+    generator: AUTH0_BACKEND
 
 logging:
   level:
-    org:
-      springframework:
-        security: DEBUG
+    org.springframework.security: DEBUG
+    org.springframework.web: DEBUG
 server:
-  port: 9000
+  port: 9091
