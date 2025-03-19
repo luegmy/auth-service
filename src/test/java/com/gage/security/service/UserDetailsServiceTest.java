@@ -2,10 +2,13 @@ package com.gage.security.service;
 
 import com.gage.security.dto.AuthRequest;
 import com.gage.security.dto.AuthResponse;
+import com.gage.security.dto.RoleRequest;
+import com.gage.security.dto.UserRequest;
 import com.gage.security.exception.NoFoundUserException;
 import com.gage.security.persistence.entity.AuthorityEntity;
 import com.gage.security.persistence.entity.PermissionEntity;
 import com.gage.security.persistence.entity.UserEntity;
+import com.gage.security.persistence.repository.AuthorityRepository;
 import com.gage.security.persistence.repository.UserRepository;
 import com.gage.security.util.JwtUtils;
 import com.gage.security.util.RoleEnum;
@@ -17,6 +20,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
@@ -30,6 +34,9 @@ class UserDetailsServiceTest {
 
     @Mock
     UserRepository userRepository;
+
+    @Mock
+    AuthorityRepository authorityRepository;
 
     @Mock
     PasswordEncoder passwordEncoder;
@@ -70,6 +77,33 @@ class UserDetailsServiceTest {
         when(jwtUtils.generateAccessToken(any())).thenReturn("mocked-jwt-token");
 
         AuthResponse response = userDetailsService.loginUser(authRequest);
+
+        assertEquals("mocked-jwt-token",response.jwt());
+        assertEquals("testUser",response.username());
+
+    }
+    @Test
+    void createUser_WhenCredentialsValid_ThenShouldCreate() {
+
+        UserRequest userRequest = new UserRequest("testUser", "test123", new RoleRequest(List.of("ADMIN")));
+
+        UserEntity userEntity = new UserEntity();
+        userEntity.setUsername("testUser");
+        userEntity.setPassword("test123");
+
+        PermissionEntity permission = new PermissionEntity();
+        permission.setName("create");
+
+        AuthorityEntity authority = new AuthorityEntity();
+        authority.setName(RoleEnum.USER);
+        authority.setPermissions(Set.of(permission));
+        userEntity.setAuthorities(Set.of(authority));
+
+        when(userRepository.save(any())).thenReturn(userEntity);
+        when(authorityRepository.findAuthorityEntitiesByNameIn(any())).thenReturn(List.of(authority));
+        when(jwtUtils.generateAccessToken(any())).thenReturn("mocked-jwt-token");
+
+        AuthResponse response = userDetailsService.createUser(userRequest);
 
         assertEquals("mocked-jwt-token",response.jwt());
         assertEquals("testUser",response.username());

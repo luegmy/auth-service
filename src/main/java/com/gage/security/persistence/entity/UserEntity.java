@@ -40,7 +40,9 @@ public class UserEntity implements UserDetails, Serializable {
             inverseJoinColumns = @JoinColumn(name = "authority_id", referencedColumnName = "id"))
     private Set<AuthorityEntity> authorities;
 
-    public void setAuthorities(Set<AuthorityEntity> authorities) {
+    public UserEntity(String username, String password, Set<AuthorityEntity> authorities) {
+        this.username = username;
+        this.password = password;
         this.authorities = (authorities == null) ? new HashSet<>() : new HashSet<>(authorities);
     }
 
@@ -54,6 +56,10 @@ public class UserEntity implements UserDetails, Serializable {
                         .map(permission -> new SimpleGrantedAuthority(permission.getName()))
         ).collect(Collectors.toSet());
 
+    }
+
+    public void setAuthorities(Set<AuthorityEntity> authorities) {
+        this.authorities = (authorities == null) ? new HashSet<>() : new HashSet<>(authorities);
     }
 
     @Override
@@ -75,6 +81,4 @@ public class UserEntity implements UserDetails, Serializable {
     public boolean isEnabled() {
         return UserDetails.super.isEnabled();
     }
-
-
 }

@@ -1,7 +1,7 @@
 services:
   auth-service:
     build: .
-    image: jneyralo/auth-service:1.0.0
+    image: jneyralo/auth-service:1.1.0
     container_name: app-auth
     restart: always
     environment:

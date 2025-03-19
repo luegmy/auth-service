@@ -2,8 +2,8 @@ pipeline {
     agent any
 
     environment {
-        IMAGE_NAME = "jneyralo/auth-service:1.0.0"
-        VERSION = "1.0.0"
+        IMAGE_NAME = "jneyralo/auth-service:1.1.0"
+        VERSION = "1.1.0"
         DOCKERHUB_CREDENTIALS = "DOCKER_HUB_CREDENTIALS"
         BITBUCKET_CREDENTIALS = "BITBUCKET_CREDENTIALS"
     }

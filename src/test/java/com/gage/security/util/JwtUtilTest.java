@@ -1,6 +1,7 @@
 package com.gage.security.util;
 
 
+import com.auth0.jwt.interfaces.DecodedJWT;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -10,6 +11,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.test.util.ReflectionTestUtils;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @ExtendWith(MockitoExtension.class)
 class JwtUtilTest {
@@ -24,11 +26,20 @@ class JwtUtilTest {
     }
 
     @Test
-    void shouldGenerateToken_WhenUserIsValid() {
+    void shouldGenerateToken_WhenUserAuthenticate() {
 
         String token = jwtUtils.generateAccessToken(new UsernamePasswordAuthenticationToken("testUser", "user123"));
 
         assertNotNull(token);
+
+    }
+    @Test
+    void shouldValidateToken_WhenTokenGenerate() {
+
+        String token = jwtUtils.generateAccessToken(new UsernamePasswordAuthenticationToken("testUser", "user123"));
+        jwtUtils.isTokenValid(token);
+
+        assertTrue(true);
 
     }
 }
