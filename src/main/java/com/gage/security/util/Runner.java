@@ -1,6 +1,6 @@
 package com.gage.security.util;
 
-import com.gage.security.persistence.entity.AuthorityEntity;
+import com.gage.security.persistence.entity.RoleEntity;
 import com.gage.security.persistence.entity.PermissionEntity;
 import com.gage.security.persistence.entity.UserEntity;
 import com.gage.security.persistence.repository.AuthorityRepository;
@@ -36,18 +36,22 @@ public class Runner implements CommandLineRunner {
 
         if (this.authorityRepository.count() == 0) {
             this.authorityRepository.saveAll(List.of(
-                    new AuthorityEntity(AuthorityName.ADMIN, (List<PermissionEntity>) this.permissionRepository.findAll()),
-                    new AuthorityEntity(AuthorityName.USER, this.permissionRepository.findByNameIn(List.of("read","create","update"))),
-                    new AuthorityEntity(AuthorityName.GUEST,this.permissionRepository.findByNameIn(List.of("read")))
+                    new RoleEntity(RoleName.ADMIN, (List<PermissionEntity>) this.permissionRepository.findAll()),
+                    new RoleEntity(RoleName.USER, this.permissionRepository.findByNameIn(List.of("read","create","update"))),
+                    new RoleEntity(RoleName.GUEST,this.permissionRepository.findByNameIn(List.of("read")))
             ));
         }
 
         if (this.userRepository.count() == 0) {
             var encoders = PasswordEncoderFactories.createDelegatingPasswordEncoder();
             this.userRepository.saveAll(List.of(
-                            new UserEntity("gage", encoders.encode("gage123"), Set.of(this.authorityRepository.findByName(AuthorityName.ADMIN).get())),
-                            new UserEntity("user", encoders.encode("user123"), Set.of(this.authorityRepository.findByName(AuthorityName.USER).get())),
-                            new UserEntity("guest", encoders.encode("guest123"), Set.of(this.authorityRepository.findByName(AuthorityName.GUEST).get()))
+                            new UserEntity("gage", encoders.encode("gage123"),
+                                    Set.of(this.authorityRepository.findByName(RoleName.ADMIN).get()),
+                            false,true,true,true),
+                            new UserEntity("user", encoders.encode("user123"), Set.of(this.authorityRepository.findByName(RoleName.USER).get()),
+                                    true,true,true,true),
+                            new UserEntity("guest", encoders.encode("guest123"), Set.of(this.authorityRepository.findByName(RoleName.GUEST).get()),
+                                    true,true,true,true)
                     )
             );
         }

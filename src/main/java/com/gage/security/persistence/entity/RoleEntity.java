@@ -1,19 +1,19 @@
 package com.gage.security.persistence.entity;
 
-import com.gage.security.util.AuthorityName;
+import com.gage.security.util.RoleName;
 import jakarta.persistence.*;
 import lombok.*;
 
 import java.util.List;
-import java.util.Set;
 
 @Getter
 @Setter
 @NoArgsConstructor
-@Entity(name = "authority")
-public class AuthorityEntity {
-    public AuthorityEntity(AuthorityName authorityName, List<PermissionEntity> permissions) {
-        this.name = authorityName;
+@Entity(name = "Rol")
+@Table(name = "roles")
+public class RoleEntity {
+    public RoleEntity(RoleName roleName, List<PermissionEntity> permissions) {
+        this.name = roleName;
         this.permissions=permissions;
     }
     @Id
@@ -21,11 +21,11 @@ public class AuthorityEntity {
     private Long id;
 
     @Enumerated(EnumType.STRING)
-    private AuthorityName name;
+    private RoleName name;
 
-    @ManyToMany(fetch = FetchType.EAGER)
-    @JoinTable(name = "authority_permission",
-            joinColumns = @JoinColumn(name = "authority_id"),
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(name = "rol_permission",
+            joinColumns = @JoinColumn(name = "rol_id"),
             inverseJoinColumns = @JoinColumn(name = "permission_id"))
     private List<PermissionEntity> permissions;
 
