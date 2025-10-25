@@ -1,0 +1,19 @@
+services:
+  customer-service:
+    build: .
+    image: jneyralo/auth-service:1.0.0
+    container_name: app-auth
+    restart: always
+    environment:
+      - SPRING_DATASOURCE_URL=${DB_URL}
+      - SPRING_DATASOURCE_USERNAME=${DB_USERNAME}
+      - SPRING_DATASOURCE_PASSWORD=${DB_PASSWORD}
+    ports:
+      - "8081:8081"
+    networks:
+      - mi_red_compartida
+
+networks:
+  mi_red_compartida:
+    external: true
+

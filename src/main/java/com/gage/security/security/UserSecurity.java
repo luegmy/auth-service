@@ -1,9 +1,6 @@
 package com.gage.security.security;
 
-import com.gage.security.persistence.entity.AuthorityEntity;
-import com.gage.security.persistence.entity.PermissionEntity;
 import com.gage.security.persistence.entity.UserEntity;
-import lombok.AllArgsConstructor;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -11,10 +8,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import java.util.Collection;
 import java.util.stream.Stream;
 
-@AllArgsConstructor
-public class UserSecurity implements UserDetails {
-
-    private final UserEntity user;
+public record UserSecurity(UserEntity user) implements UserDetails {
 
     @Override
     public String getPassword() {
@@ -29,32 +23,31 @@ public class UserSecurity implements UserDetails {
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
         return Stream.concat(
-                user.getAuthorities().stream().map(
-                        authority -> new SimpleGrantedAuthority("ROLE_".concat(String.valueOf(authority.getName())))),
-                user.getAuthorities().stream().flatMap(
-                        authority -> authority.getPermissions().stream().map(
-                                permission -> new SimpleGrantedAuthority(permission.getName())))
+                user.getAuthorities().stream()
+                        .map(role -> new SimpleGrantedAuthority("ROLE_" + role.getName())),
+                user.getAuthorities().stream()
+                        .flatMap(role -> role.getPermissions().stream())
+                        .map(permission -> new SimpleGrantedAuthority(permission.getName()))
         ).toList();
     }
 
-
     @Override
     public boolean isAccountNonExpired() {
-        return true;
+        return user.isAccountNonExpired();
     }
 
     @Override
     public boolean isAccountNonLocked() {
-        return true;
+        return user.isAccountNonLocked();
     }
 
     @Override
     public boolean isCredentialsNonExpired() {
-        return true;
+        return user.isCredentialsNonExpired();
     }
 
     @Override
     public boolean isEnabled() {
-        return true;
+        return user().isEnabled();
     }
 }

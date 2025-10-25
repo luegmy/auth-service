@@ -1,41 +1,33 @@
-# API de Gestión de Usuarios
+# 🛡️ Auth Service - Spring Boot 3 & JWT
 
-## Descripción
+Servicio de autenticación centralizado para arquitectura de microservicios.  
+Implementa autenticación **stateless** con **Spring Security 6**, **JWT**, y conexión a **MySQL** en Docker.
 
-### Este proyecto es una demo API desarrollada en Spring Boot 3.2.x que permite la autenticación y autorización de usuarios, mediante una autenticacion basica, luego mediante un token 
+---
 
-## Tecnologías Utilizadas
+## 🚀 Tecnologías principales
+- **Java 17**
+- **Spring Boot 3.5.6**
+- **Spring Security 6 (Stateless + JWT)**
+- **Spring Data JPA**
+- **MySQL 8**
+- **Docker / Docker Compose**
+- **Lombok**
 
-- Spring Boot 3.2.x
-- Spring Data JPA
-- MySQL como base de datos
+---
 
-## Endpoints del API
+## ⚙️ Características técnicas
 
+✅ Autenticación basada en `UserDetailsService` y `AuthenticationManager`.  
+✅ Generación de tokens JWT firmados con clave HMAC.  
+✅ Validación de usuarios activos, bloqueados, y expirados.  
+✅ Manejo centralizado de excepciones (`@RestControllerAdvice`).  
+✅ Configuración de base de datos y secretos a través de `.env` y variables de entorno.  
+✅ Arquitectura modular lista para integrarse con otros microservicios (`API Gateway`, `Customer Service`, etc).
 
-## Seguridad
+---
 
-### El proyecto utiliza autenticación basada control de acceso con Spring Security.
-#### https://www.youtube.com/watch?v=bgKmkgVuek8&t=19s
-#### https://www.youtube.com/watch?v=AImMo4QFiqE
-#### https://www.youtube.com/watch?v=OQxFBqhKsPo
-### Con jwt.
-#### https://www.youtube.com/watch?v=aeCotM2DORo&t=4010s
+## 🧱 Arquitectura general
 
-```
-    //Endpoint level authorization
-
-    // ---- Matcher
-    // 1. AnyRequest
-    // 2. RequestMatchers
-    // 3. RequestMatchers with HttpMethod
-
-
-    // ---- Authorization rule
-    // 1. PermitAll
-    // 2. DenyAll
-    // 3. Authenticated
-    // 4. HasRole
-    // 5. HasAuthority
-    // 6. Access (SpEL) - Spring Expression Language
-```
+```text
+Client → Auth Service → JWT → [ API Gateway / Other Services ]

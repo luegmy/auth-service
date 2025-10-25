@@ -10,7 +10,7 @@ spring:
     url: jdbc:mysql://localhost:3306/bd_security?createDatabaseIfNotExist=true
     driverClassName: com.mysql.cj.jdbc.Driver
     username: root
-    password: gage2505
+    password: ${BD_PASSWORD}
 
 jwt:
   secret:

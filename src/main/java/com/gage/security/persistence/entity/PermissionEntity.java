@@ -9,6 +9,7 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @Entity(name = "Permission")
+@Table(name = "permissions")
 public class PermissionEntity {
 
     public PermissionEntity(String name) {
