@@ -39,7 +39,12 @@ public class UserEntity {
     private boolean credentialsNonExpired = true; // Credenciales expiradas
 
 
-    // ✅ Opcional: puedes añadir otro si quieres manejar flags
+    public UserEntity(String username, String password, Set<RoleEntity> authorities) {
+        this.username = username;
+        this.password = password;
+        this.authorities = authorities;
+    }
+
     public UserEntity(String username, String password, Set<RoleEntity> authorities,
                       boolean enabled, boolean accountNonLocked, boolean accountNonExpired, boolean credentialsNonExpired) {
         this.username = username;
