@@ -1,0 +1,46 @@
+
+name: Deploy Auth Service
+
+on:
+  push:
+    branches:
+      - 'study/**'
+
+jobs:
+  deploy:
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build Docker Image
+        run: |
+          docker build -t auth-service:latest .
+
+      - name: Export Docker Image
+        run: |
+          docker save auth-service:latest -o auth-service.tar
+
+      - name: Import Image into k3s
+        run: |
+          sudo k3s ctr images import auth-service.tar
+
+      - name: Apply Kubernetes Manifests
+        run: |
+          sudo k3s kubectl apply -f k3s/
+
+      - name: Update Deployment Image
+        run: |
+          sudo k3s kubectl set image deployment/auth-service \
+            app-security=auth-service:latest \
+            -n gage
+
+      - name: Verify Deployment
+        run: |
+          sudo k3s kubectl rollout status deployment/auth-service \
+            -n gage --timeout=120s
+
+      - name: Cleanup
+        if: always()
+        run: rm -f auth-service.tar

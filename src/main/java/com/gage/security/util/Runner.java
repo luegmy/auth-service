@@ -48,9 +48,11 @@ public class Runner implements CommandLineRunner {
                             new UserEntity("gage", encoders.encode("gage123"),
                                     Set.of(this.authorityRepository.findByName(RoleName.ADMIN).get()),
                             false,true,true,true),
-                            new UserEntity("user", encoders.encode("user123"), Set.of(this.authorityRepository.findByName(RoleName.USER).get()),
+                            new UserEntity("user", encoders.encode("user123"),
+                                    Set.of(this.authorityRepository.findByName(RoleName.USER).get()),
                                     true,true,true,true),
-                            new UserEntity("guest", encoders.encode("guest123"), Set.of(this.authorityRepository.findByName(RoleName.GUEST).get()),
+                            new UserEntity("guest", encoders.encode("guest123"),
+                                    Set.of(this.authorityRepository.findByName(RoleName.GUEST).get()),
                                     true,true,true,true)
                     )
             );
