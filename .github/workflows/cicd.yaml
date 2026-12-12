@@ -11,36 +11,64 @@ jobs:
     runs-on: self-hosted
 
     steps:
+      # 1. Descargar código
       - name: Checkout
         uses: actions/checkout@v4
 
+      # 2. Configurar Java 17
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      # 3. Compilar proyecto y generar JAR
+      - name: Build JAR
+        run: |
+          mvn -B clean package -DskipTests
+          ls -lh target/
+          test -f target/auth-service.jar
+
+      # 4. Construir imagen Docker
       - name: Build Docker Image
         run: |
           docker build -t auth-service:latest .
 
+      # 5. Exportar imagen Docker
       - name: Export Docker Image
         run: |
           docker save auth-service:latest -o auth-service.tar
 
+      # 6. Importar imagen en containerd de k3s
       - name: Import Image into k3s
         run: |
           sudo k3s ctr images import auth-service.tar
 
+      # 7. Aplicar manifiestos Kubernetes
       - name: Apply Kubernetes Manifests
         run: |
           sudo k3s kubectl apply -f k3s/
 
+      # 8. Actualizar imagen del Deployment
       - name: Update Deployment Image
         run: |
           sudo k3s kubectl set image deployment/auth-service \
             app-security=auth-service:latest \
             -n gage
 
+      # 9. Reiniciar Deployment para utilizar la imagen recién importada
+      - name: Restart Deployment
+        run: |
+          sudo k3s kubectl rollout restart deployment/auth-service -n gage
+
+      # 10. Esperar confirmación del despliegue
       - name: Verify Deployment
         run: |
           sudo k3s kubectl rollout status deployment/auth-service \
             -n gage --timeout=120s
 
+      # 11. Eliminar archivo temporal
       - name: Cleanup
         if: always()
         run: rm -f auth-service.tar
+
