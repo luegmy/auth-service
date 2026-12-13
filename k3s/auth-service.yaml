@@ -1,4 +1,11 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: auth-service-sa
+  namespace: gage
+automountServiceAccountToken: false
 
+---
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -34,6 +41,7 @@ spec:
         app: auth-service
 
     spec:
+      serviceAccountName: auth-service-sa
       containers:
         - name: app-security
           image: docker.io/library/auth-service:1.0.0
