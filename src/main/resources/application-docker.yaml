@@ -8,7 +8,7 @@ spring:
       hibernate:
         format_sql: false
   datasource:
-    url: jdbc:mysql://auth-db:3306/auth_db?createDatabaseIfNotExist=true
+    url: jdbc:mysql://localhost:3306/auth_db?createDatabaseIfNotExist=true
     username: ${BD_USERNAME}
     password: ${BD_PASSWORD}
 
@@ -31,4 +31,16 @@ management:
 logging:
   level:
     root: INFO
-    org.springframework.security: INFO
+
+    # Spring Security
+    org.springframework.security: TRACE
+    org.springframework.security.authentication: TRACE
+    org.springframework.security.authentication.dao: TRACE
+    org.springframework.security.core.userdetails: TRACE
+
+    # Hibernate / JPA
+    org.hibernate.SQL: DEBUG
+    org.hibernate.orm.jdbc.bind: TRACE
+
+    # Aplicación
+    com.gage.security: DEBUG

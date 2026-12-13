@@ -15,7 +15,7 @@ public class UserServiceImpl implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        return userRepository.findByUsername(username)
+        return userRepository.findByUsernameWithAuthorities(username)
                 .map(UserSecurity::new)
                 .orElseThrow(() -> new UsernameNotFoundException("The user was not found"));
     }
