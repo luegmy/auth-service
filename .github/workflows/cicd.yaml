@@ -32,12 +32,12 @@ jobs:
       # 4. Construir imagen Docker
       - name: Build Docker Image
         run: |
-          docker build -t auth-service:latest .
+          docker build -t auth-service:${GITHUB_SHA} .
 
       # 5. Exportar imagen Docker
       - name: Export Docker Image
         run: |
-          docker save auth-service:latest -o auth-service.tar
+          docker save auth-service:${GITHUB_SHA} -o auth-service.tar
 
       # 6. Importar imagen en containerd de k3s
       - name: Import Image into k3s
@@ -53,13 +53,13 @@ jobs:
       - name: Update Deployment Image
         run: |
           sudo k3s kubectl set image deployment/auth-service \
-            app-security=auth-service:latest \
+            app-security=auth-service:${GITHUB_SHA} \
             -n gage
 
-      # 9. Reiniciar Deployment para utilizar la imagen recién importada
-      - name: Restart Deployment
-        run: |
-          sudo k3s kubectl rollout restart deployment/auth-service -n gage
+#      # 9. Reiniciar Deployment para utilizar la imagen recién importada
+#      - name: Restart Deployment
+#        run: |
+#          sudo k3s kubectl rollout restart deployment/auth-service -n gage
 
       # 10. Esperar confirmación del despliegue
       - name: Verify Deployment
