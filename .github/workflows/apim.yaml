@@ -1,0 +1,56 @@
+
+name: Deploy APIM Contract
+
+on:
+  push:
+    branches:
+      - 'study/**'
+    paths:
+      - 'api/openapi.json'
+      - 'apim/**'
+      - '.github/workflows/apim.yaml'
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-apim
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate tools
+        run: |
+          set -e
+          jq --version
+          locally --version
+
+      - name: Generate APIM parameters
+        run: |
+          set -e
+
+          jq \
+            --arg spec "$(cat api/openapi.json)" \
+            --arg policy "$(cat apim/policies/rate-limit.xml)" \
+            '.parameters.openApiSpec.value = $spec |
+             .parameters.policyXml.value = $policy' \
+            apim/parameters/dev.json \
+            > apim/parameters/dev.generated.json
+
+      - name: Deploy APIM
+        run: |
+          set -e
+
+          locally deploy \
+            --resource-group gage-apim-rg \
+            --deployment auth-product \
+            --parameters apim/parameters/dev.generated.json \
+            apim/templates/apim.json

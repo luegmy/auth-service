@@ -1,0 +1,114 @@
+
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "apimServiceName": {
+      "type": "string",
+      "defaultValue": "gage-apim"
+    },
+    "apiId": {
+      "type": "string",
+      "defaultValue": "auth-service"
+    },
+    "apiPath": {
+      "type": "string",
+      "defaultValue": ""
+    },
+    "backendUrl": {
+      "type": "string"
+    },
+    "openApiSpec": {
+      "type": "string"
+    },
+    "policyXml": {
+      "type": "string"
+    }
+  },
+  "resources": [
+    {
+      "type": "Microsoft.ApiManagement/service",
+      "apiVersion": "2024-05-01",
+      "name": "[parameters('apimServiceName')]",
+      "location": "berlin",
+      "sku": {
+        "name": "Developer",
+        "capacity": 1
+      },
+      "properties": {
+        "publisherEmail": "admin@gage.local",
+        "publisherName": "GAGE"
+      }
+    },
+    {
+      "type": "Microsoft.ApiManagement/service/apis",
+      "apiVersion": "2024-05-01",
+      "name": "[format('{0}/{1}', parameters('apimServiceName'), parameters('apiId'))]",
+      "dependsOn": [
+        "[resourceId('Microsoft.ApiManagement/service', parameters('apimServiceName'))]"
+      ],
+      "properties": {
+        "displayName": "Auth Service API",
+        "description": "API de autenticación y autorización",
+        "path": "[parameters('apiPath')]",
+        "protocols": [
+          "https"
+        ],
+        "serviceUrl": "[parameters('backendUrl')]",
+        "format": "openapi+json",
+        "value": "[parameters('openApiSpec')]"
+      }
+    },
+    {
+      "type": "Microsoft.ApiManagement/service/apis/policies",
+      "apiVersion": "2024-05-01",
+      "name": "[format('{0}/{1}/policy', parameters('apimServiceName'), parameters('apiId'))]",
+      "dependsOn": [
+        "[resourceId('Microsoft.ApiManagement/service', parameters('apimServiceName'))]",
+        "[resourceId('Microsoft.ApiManagement/service/apis', parameters('apimServiceName'), parameters('apiId'))]"
+      ],
+      "properties": {
+        "format": "rawxml",
+        "value": "[parameters('policyXml')]"
+      }
+    },
+    {
+      "type": "Microsoft.ApiManagement/service/products",
+      "apiVersion": "2024-05-01",
+      "name": "[format('{0}/auth-product', parameters('apimServiceName'))]",
+      "dependsOn": [
+        "[resourceId('Microsoft.ApiManagement/service', parameters('apimServiceName'))]"
+      ],
+      "properties": {
+        "displayName": "Auth Product",
+        "description": "Producto para consumir Auth Service API",
+        "subscriptionRequired": true,
+        "approvalRequired": false,
+        "state": "published"
+      }
+    },
+    {
+      "type": "Microsoft.ApiManagement/service/products/apis",
+      "apiVersion": "2024-05-01",
+      "name": "[format('{0}/auth-product/{1}', parameters('apimServiceName'), parameters('apiId'))]",
+      "dependsOn": [
+        "[resourceId('Microsoft.ApiManagement/service/products', parameters('apimServiceName'), 'auth-product')]",
+        "[resourceId('Microsoft.ApiManagement/service/apis', parameters('apimServiceName'), parameters('apiId'))]"
+      ]
+    },
+    {
+      "type": "Microsoft.ApiManagement/service/subscriptions",
+      "apiVersion": "2024-05-01",
+      "name": "[format('{0}/auth-client-subscription', parameters('apimServiceName'))]",
+      "dependsOn": [
+        "[resourceId('Microsoft.ApiManagement/service/products', parameters('apimServiceName'), 'auth-product')]"
+      ],
+      "properties": {
+        "displayName": "Auth Client Subscription",
+        "scope": "[format('/products/{0}', 'auth-product')]",
+        "state": "active",
+        "allowTracing": false
+      }
+    }
+  ]
+}

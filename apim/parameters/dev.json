@@ -1,0 +1,25 @@
+
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "apimServiceName": {
+      "value": "gage-apim"
+    },
+    "apiId": {
+      "value": "auth-service"
+    },
+    "apiPath": {
+      "value": ""
+    },
+    "backendUrl": {
+      "value": "http://172.28.128.84"
+    },
+    "openApiSpec": {
+      "value": ""
+    },
+    "policyXml": {
+      "value": ""
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "apimServiceName": {
+      "value": "gage-apim"
+    },
+    "apiId": {
+      "value": "auth-service"
+    },
+    "apiPath": {
+      "value": ""
+    },
+    "backendUrl": {
+      "value": "http://172.28.128.84"
+    },
+    "openApiSpec": {
+      "value": "{\r\n  \"openapi\": \"3.1.0\",\r\n  \"info\": {\r\n    \"title\": \"Auth Service API\",\r\n    \"description\": \"API para autenticación y autorización\",\r\n    \"version\": \"1.0.0\"\r\n  },\r\n  \"servers\": [\r\n    {\r\n      \"url\": \"http://localhost:8080\",\r\n      \"description\": \"Generated server url\"\r\n    }\r\n  ],\r\n  \"paths\": {\r\n    \"/api/auth/login\": {\r\n      \"post\": {\r\n        \"tags\": [\r\n          \"auth-controller\"\r\n        ],\r\n        \"operationId\": \"login\",\r\n        \"requestBody\": {\r\n          \"content\": {\r\n            \"application/json\": {\r\n              \"schema\": {\r\n                \"$ref\": \"#/components/schemas/AuthRequest\"\r\n              }\r\n            }\r\n          },\r\n          \"required\": true\r\n        },\r\n        \"responses\": {\r\n          \"200\": {\r\n            \"description\": \"OK\",\r\n            \"content\": {\r\n              \"*/*\": {\r\n                \"schema\": {\r\n                  \"$ref\": \"#/components/schemas/AuthResponse\"\r\n                }\r\n              }\r\n            }\r\n          }\r\n        }\r\n      }\r\n    }\r\n  },\r\n  \"components\": {\r\n    \"schemas\": {\r\n      \"AuthRequest\": {\r\n        \"type\": \"object\",\r\n        \"properties\": {\r\n          \"username\": {\r\n            \"type\": \"string\",\r\n            \"minLength\": 1\r\n          },\r\n          \"password\": {\r\n            \"type\": \"string\",\r\n            \"minLength\": 1\r\n          }\r\n        },\r\n        \"required\": [\r\n          \"password\",\r\n          \"username\"\r\n        ]\r\n      },\r\n      \"AuthResponse\": {\r\n        \"type\": \"object\",\r\n        \"properties\": {\r\n          \"accessToken\": {\r\n            \"type\": \"string\"\r\n          },\r\n          \"tokenType\": {\r\n            \"type\": \"string\"\r\n          },\r\n          \"username\": {\r\n            \"type\": \"string\"\r\n          },\r\n          \"authorities\": {\r\n            \"type\": \"array\",\r\n            \"items\": {\r\n              \"type\": \"string\"\r\n            }\r\n          }\r\n        }\r\n      }\r\n    }\r\n  }\r\n}\r"
+    },
+    "policyXml": {
+      "value": "\r\n<policies>\r\n    <inbound>\r\n        <base />\r\n        <rate-limit-by-key\r\n                calls=\"30\"\r\n                renewal-period=\"60\"\r\n                counter-key=\"@(context.Request.IpAddress)\" />\r\n    </inbound>\r\n    <backend>\r\n        <base />\r\n    </backend>\r\n    <outbound>\r\n        <base />\r\n    </outbound>\r\n    <on-error>\r\n        <base />\r\n    </on-error>\r\n</policies>\r"
+    }
+  }
+}
